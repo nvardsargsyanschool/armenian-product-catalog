@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Իմ խանութը | Առցանց կատալոգ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#faf9f6;color:#292929}
+header{background:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:800;letter-spacing:1px}
+nav a{color:#333;text-decoration:none;margin-left:22px;font-size:14px}
+.hero{margin:25px auto;width:90%;min-height:290px;border-radius:18px;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.08)),url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1500') center/cover;display:flex;align-items:center;padding:45px;color:white}
+.hero h1{font-size:42px;margin:0 0 12px}
+.hero p{font-size:17px;max-width:430px;line-height:1.6}
+.section{width:90%;margin:45px auto}
+.section-title{text-align:center;font-size:27px;margin-bottom:25px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.category{position:relative;height:190px;border-radius:14px;overflow:hidden;cursor:pointer}
+.category img{width:100%;height:100%;object-fit:cover;transition:.3s}
+.category:hover img{transform:scale(1.06)}
+.category span{position:absolute;bottom:0;left:0;right:0;padding:35px 15px 17px;color:white;font-size:20px;font-weight:bold;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.toolbar{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}
+input,select{padding:13px;border:1px solid #ddd;border-radius:9px;background:white;font-size:14px}
+input{flex:1;min-width:190px}
+select{min-width:180px}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.product{background:white;border-radius:13px;overflow:hidden;box-shadow:0 3px 14px #0000000a}
+.product img{width:100%;height:210px;object-fit:cover}
+.product-info{padding:15px}
+.product h3{font-size:16px;margin:0 0 9px}
+.price{font-weight:bold;font-size:18px;color:#98734c;margin-bottom:13px}
+.order{display:block;text-align:center;background:#292929;color:white;text-decoration:none;padding:11px;border-radius:7px;font-size:14px}
+.order:hover{background:#98734c}
+footer{text-align:center;background:#292929;color:white;padding:30px;margin-top:55px}
+footer p{font-size:14px;color:#ddd}
+.empty{text-align:center;padding:30px;display:none;grid-column:1/-1}
+@media(max-width:850px){.products{grid-template-columns:repeat(2,1fr)}.categories{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.products{grid-template-columns:1fr 1fr;gap:10px}.product img{height:145px}.categories{grid-template-columns:1fr 1fr}.category{height:140px}.hero h1{font-size:29px}.hero{min-height:230px;padding:25px}nav a{margin-left:8px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ԻՄ ԽԱՆՈՒԹԸ</div>
+  <nav>
+    <a href="#home">Գլխավոր</a>
+    <a href="#categories">Բաժիններ</a>
+    <a href="#products">Ապրանքներ</a>
+    <a href="#contact">Կապ</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <div>
+    <h1>Բարի գալուստ մեր խանութ</h1>
+    <p>Բացահայտեք մեր տեսականին։ Գտեք ձեր նախընտրած ապրանքները՝ հարմար գներով։</p>
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <h2 class="section-title">Մեր բաժինները</h2>
+  <div class="categories">
+    <div class="category" onclick="filterCategory('Տան պարագաներ')">
+      <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600">
+      <span>Տան պարագաներ</span>
+    </div>
+    <div class="category" onclick="filterCategory('Աքսեսուարներ')">
+      <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600">
+      <span>Աքսեսուարներ</span>
+    </div>
+    <div class="category" onclick="filterCategory('Տեխնիկա')">
+      <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=600">
+      <span>Տեխնիկա</span>
+    </div>
+    <div class="category" onclick="filterCategory('Գեղեցկություն')">
+      <img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600">
+      <span>Գեղեցկություն</span>
+    </div>
+    <div class="category" onclick="filterCategory('Հագուստ')">
+      <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600">
+      <span>Հագուստ</span>
+    </div>
+    <div class="category" onclick="filterCategory('Այլ ապրանքներ')">
+      <img src="https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?w=600">
+      <span>Այլ ապրանքներ</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="products">
+  <h2 class="section-title">Մեր ապրանքները</h2>
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Որոնել ապրանք...">
+    <select id="categorySelect">
+      <option value="">Բոլոր բաժինները</option>
+      <option>Տան պարագաներ</option>
+      <option>Աքսեսուարներ</option>
+      <option>Տեխնիկա</option>
+      <option>Գեղեցկություն</option>
+      <option>Հագուստ</option>
+      <option>Այլ ապրանքներ</option>
+    </select>
+  </div>
+  <div class="products" id="productGrid">
+    <div class="product" data-category="Տան պարագաներ">
+      <img src="https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?w=600">
+      <div class="product-info">
+        <h3>Դեկորատիվ իր</h3>
+        <div class="price">5 000 ֏</div>
+        <a class="order" href="#contact">Պատվիրել</a>
+      </div>
+    </div>
+    <div class="product" data-category="Աքսեսուարներ">
+      <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600">
+      <div class="product-info">
+        <h3>Նրբագեղ աքսեսուար</h3>
+        <div class="price">7 500 ֏</div>
+        <a class="order" href="#contact">Պատվիրել</a>
+      </div>
+    </div>
+    <div class="product" data-category="Տեխնիկա">
+      <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600">
+      <div class="product-info">
+        <h3>Ականջակալ</h3>
+        <div class="price">12 000 ֏</div>
+        <a class="order" href="#contact">Պատվիրել</a>
+      </div>
+    </div>
+    <div class="product" data-category="Գեղեցկություն">
+      <img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600">
+      <div class="product-info">
+        <h3>Խնամքի հավաքածու</h3>
+        <div class="price">8 000 ֏</div>
+        <a class="order" href="#contact">Պատվիրել</a>
+      </div>
+    </div>
+    <div class="product" data-category="Հագուստ">
+      <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600">
+      <div class="product-info">
+        <h3>Նորաձև հագուստ</h3>
+        <div class="price">15 000 ֏</div>
+        <a class="order" href="#contact">Պատվիրել</a>
+      </div>
+    </div>
+    <div class="product" data-category="Այլ ապրանքներ">
+      <img src="https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?w=600">
+      <div class="product-info">
+        <h3>Հատուկ առաջարկ</h3>
+        <div class="price">3 500 ֏</div>
+        <a class="order" href="#contact">Պատվիրել</a>
+      </div>
+    </div>
+    <div class="empty" id="empty">Ապրանք չի գտնվել։</div>
+  </div>
+</section>
+
+<footer id="contact">
+  <h2>Կապ մեզ հետ</h2>
+  <p>Պատվերների և հարցերի համար կապ հաստատեք մեզ հետ։</p>
+  <p>Հեռախոս՝ այստեղ կավելացնենք քո համարը</p>
+  <p>© 2026 Իմ խանութը</p>
+</footer>
+
+<script>
+const search=document.getElementById('search');
+const select=document.getElementById('categorySelect');
+const cards=[...document.querySelectorAll('.product')];
+
+function filterCategory(category){
+  select.value=category;
+  document.getElementById('products').scrollIntoView({behavior:'smooth'});
+  filterProducts();
+}
+
+function filterProducts(){
+  const query=search.value.toLowerCase().trim();
+  const category=select.value;
+  let count=0;
+  cards.forEach(card=>{
+    const name=card.querySelector('h3').textContent.toLowerCase();
+    const matchName=name.includes(query);
+    const matchCategory=!category||card.dataset.category===category;
+    card.style.display=matchName&&matchCategory?'block':'none';
+    if(matchName&&matchCategory)count++;
+  });
+  document.getElementById('empty').style.display=count?'none':'block';
+}
+search.addEventListener('input',filterProducts);
+select.addEventListener('change',filterProducts);
+</script>
+
+</body>
+</html>
