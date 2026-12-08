@@ -458,8 +458,6 @@ footer a {
 
 </main>
 
-<!-- Կատեգորիայի առանձին էջ -->
-
 <main id="categoryPage" class="hidden">
   <section class="section">
 
@@ -482,8 +480,6 @@ footer a {
 
   </section>
 </main>
-
-<!-- Բոլոր ապրանքները -->
 
 <section class="section" id="allProducts">
 
@@ -536,7 +532,7 @@ footer a {
 
 <script>
 
-// Google Sheets-ից ստացվող տվյալների հասցեն
+// Google Sheets-ի Apps Script Web App հասցեն
 const API_URL = "https://script.google.com/macros/s/AKfycbwELpbJMqVsqGVx6kJu5jlCZVw1Da-SSL9ZHnoOoNeKQ8WfQS8vsQt6xXNF3KIkzIAo/exec";
 
 let products = [];
@@ -699,11 +695,9 @@ categorySearch.addEventListener("input", function () {
   );
 });
 
-// Ապրանքների բեռնում Google Sheets-ից
-async function loadProducts() {
-
-
+// Google Sheets-ից ապրանքների բեռնում JSONP եղանակով
 function loadProducts() {
+
   productGrid.innerHTML = `
     <div class="status-message">
       Բեռնում ենք ապրանքները...
@@ -712,7 +706,9 @@ function loadProducts() {
 
   const callbackName = "receiveCatalogProducts";
 
+  // Google-ից ստացված տվյալների ընդունում
   window[callbackName] = function(data) {
+
     delete window[callbackName];
 
     if (!Array.isArray(data)) {
@@ -729,8 +725,10 @@ function loadProducts() {
     );
 
     filterProducts();
+
   };
 
+  // Google Apps Script-ին հարցման ուղարկում
   const script = document.createElement("script");
 
   script.src =
@@ -739,19 +737,19 @@ function loadProducts() {
     "&_=" + Date.now();
 
   script.onerror = function() {
+
     delete window[callbackName];
 
     productGrid.innerHTML = `
       <div class="status-message">
         Google Sheets-ից տվյալները չհաջողվեց ստանալ։
-        Փորձիր ավելի ուշ։
+        Խնդրում ենք ստուգել Google Apps Script-ի հրապարակումը։
       </div>
     `;
+
   };
 
   document.body.appendChild(script);
-}
-
 }
 
 // Էջի բացման ժամանակ բեռնում ենք ապրանքները
