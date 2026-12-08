@@ -702,24 +702,26 @@ categorySearch.addEventListener("input", function () {
 // Ապրանքների բեռնում Google Sheets-ից
 async function loadProducts() {
 
+
+function loadProducts() {
   productGrid.innerHTML = `
     <div class="status-message">
       Բեռնում ենք ապրանքները...
     </div>
   `;
 
-  try {
+  const callbackName = "receiveCatalogProducts";
 
-    const response = await fetch(API_URL);
-
-    if (!response.ok) {
-      throw new Error("Տվյալները հնարավոր չէ ստանալ");
-    }
-
-    const data = await response.json();
+  window[callbackName] = function(data) {
+    delete window[callbackName];
 
     if (!Array.isArray(data)) {
-      throw new Error("Ստացված տվյալները սխալ ձևաչափ ունեն");
+      productGrid.innerHTML = `
+        <div class="status-message">
+          Ստացված տվյալները սխալ ձևաչափ ունեն։
+        </div>
+      `;
+      return;
     }
 
     products = data.filter(product =>
@@ -727,18 +729,29 @@ async function loadProducts() {
     );
 
     filterProducts();
+  };
 
-  } catch (error) {
+  const script = document.createElement("script");
 
-    console.error("Կատալոգի բեռնման սխալ:", error);
+  script.src =
+    API_URL +
+    "?callback=" + callbackName +
+    "&_=" + Date.now();
+
+  script.onerror = function() {
+    delete window[callbackName];
 
     productGrid.innerHTML = `
       <div class="status-message">
-        Ապրանքները չհաջողվեց բեռնել։
-        Խնդրում ենք փորձել ավելի ուշ։
+        Google Sheets-ից տվյալները չհաջողվեց ստանալ։
+        Փորձիր ավելի ուշ։
       </div>
     `;
-  }
+  };
+
+  document.body.appendChild(script);
+}
+
 }
 
 // Էջի բացման ժամանակ բեռնում ենք ապրանքները
