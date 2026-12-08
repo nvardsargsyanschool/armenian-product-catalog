@@ -261,62 +261,139 @@ footer a{color:#ffcf5a;text-decoration:none}
 </footer>
 
 <script>
-const cards=[...document.querySelectorAll('#productGrid .product')];
-const search=document.getElementById('search');
-const select=document.getElementById('categorySelect');
 
-function filterProducts(){
- const q=search.value.toLowerCase().trim();
- const cat=select.value;
- let count=0;
- cards.forEach(card=>{
-  const name=card.querySelector('h3').textContent.toLowerCase();
-  const match=name.includes(q)&&(!cat||card.dataset.category===cat);
-  card.style.display=match?'':'none';
-  if(match)count++;
- });
- document.getElementById('empty').style.display=count?'none':'block';
-}
-search.addEventListener('input',filterProducts);
-select.addEventListener('change',filterProducts);
+const API_URL = "https://script.google.com/macros/s/AKfycbwELpbJMqVsqGVx6kJu5jlCZVw1Da-SSL9ZHnoOoNeKQ8WfQS8vsQt6xXNF3KIkzIAo/exec";
 
-function makeCard(original){
- return original.cloneNode(true);
+let products = [];
+
+const search = document.getElementById("search");
+const select = document.getElementById("categorySelect");
+const productGrid = document.getElementById("productGrid");
+const categorySearch = document.getElementById("categorySearch");
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
-function openCategory(category){
- document.getElementById('homePage').classList.add('hidden');
- document.getElementById('allProducts').classList.add('hidden');
- document.getElementById('categoryPage').classList.remove('hidden');
- document.getElementById('categoryTitle').textContent=category;
- document.getElementById('categorySearch').value='';
- const target=document.getElementById('categoryProducts');
- target.innerHTML='';
- cards.filter(card=>card.dataset.category===category).forEach(card=>{
-  target.appendChild(makeCard(card));
- });
- document.getElementById('categoryEmpty').style.display=
- target.children.length?'none':'block';
- history.replaceState(null,'','#category');
- window.scrollTo(0,0);
+
+function makeCard(product) {
+  return `
+    <div class="product">
+      <img
+        src="${escapeHTML(product.image)}"
+        alt="${escapeHTML(product.name)}"
+        loading="lazy"
+      >
+      <div class="product-info">
+        <h3>${escapeHTML(product.name)}</h3>
+        <div class="price">${escapeHTML(product.price)}</div>
+        <a class="order" href="#contact">Պատվիրել</a>
+      </div>
+    </div>
+  `;
 }
-function goHome(){
- document.getElementById('categoryPage').classList.add('hidden');
- document.getElementById('homePage').classList.remove('hidden');
- document.getElementById('allProducts').classList.remove('hidden');
- history.replaceState(null,'','#home');
- window.scrollTo(0,0);
+
+function showProducts(items, container) {
+  if (!items.length) {
+    container.innerHTML =
+      '<div class="empty" style="display:block">Այս բաժնում ապրանքներ դեռ չկան։</div>';
+    return;
+  }
+
+  container.innerHTML = items.map(makeCard).join("");
 }
-document.getElementById('categorySearch').addEventListener('input',function(){
- const q=this.value.toLowerCase().trim();
- const items=[...document.querySelectorAll('#categoryProducts .product')];
- let count=0;
- items.forEach(item=>{
-  const match=item.querySelector('h3').textContent.toLowerCase().includes(q);
-  item.style.display=match?'':'none';
-  if(match)count++;
- });
- document.getElementById('categoryEmpty').style.display=count?'none':'block';
+
+function filterProducts() {
+  const query = search.value.toLowerCase().trim();
+  const category = select.value;
+
+  const filtered = products.filter(product => {
+    const nameMatch = String(product.name).toLowerCase().includes(query);
+    const categoryMatch = !category || product.category === category;
+    return nameMatch && categoryMatch;
+  });
+
+  showProducts(filtered, productGrid);
+}
+
+function openCategory(category) {
+  document.getElementById("homePage").classList.add("hidden");
+  document.getElementById("allProducts").classList.add("hidden");
+  document.getElementById("categoryPage").classList.remove("hidden");
+
+  document.getElementById("categoryTitle").textContent = category;
+  categorySearch.value = "";
+
+  const filtered = products.filter(
+    product => product.category === category
+  );
+
+  showProducts(
+    filtered,
+    document.getElementById("categoryProducts")
+  );
+
+  history.replaceState(null, "", "#category");
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  document.getElementById("categoryPage").classList.add("hidden");
+  document.getElementById("homePage").classList.remove("hidden");
+  document.getElementById("allProducts").classList.remove("hidden");
+
+  history.replaceState(null, "", "#home");
+  window.scrollTo(0, 0);
+}
+
+search.addEventListener("input", filterProducts);
+select.addEventListener("change", filterProducts);
+
+categorySearch.addEventListener("input", function () {
+  const query = this.value.toLowerCase().trim();
+  const category = document.getElementById("categoryTitle").textContent;
+
+  const filtered = products.filter(product =>
+    product.category === category &&
+    String(product.name).toLowerCase().includes(query)
+  );
+
+  showProducts(
+    filtered,
+    document.getElementById("categoryProducts")
+  );
 });
+
+async function loadProducts() {
+  productGrid.innerHTML =
+    '<p style="text-align:center">Բեռնում ենք ապրանքները...</p>';
+
+  try {
+    const response = await fetch(API_URL);
+
+    if (!response.ok) {
+      throw new Error("Տվյալները հնարավոր չէ ստանալ");
+    }
+
+    products = await response.json();
+
+    filterProducts();
+
+  } catch (error) {
+    console.error("Կատալոգի բեռնման սխալ:", error);
+
+    productGrid.innerHTML =
+      '<p style="text-align:center">Ապրանքները չհաջողվեց բեռնել։ Փորձիր ավելի ուշ։</p>';
+  }
+}
+
+loadProducts();
+
 </script>
 </body>
 </html>
